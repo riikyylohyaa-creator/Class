@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Language of Love — Mawar 117 Bahasa · XII TKJ 2</title>
+  <meta name="description" content="Animasi mawar 3D terbentuk dari 22.186 tulisan 'I Love You' dalam 117 bahasa dunia." />
+  <meta name="theme-color" content="#030306" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23050308'/%3E%3Cpath fill='%23ff6fa8' d='M32 50s-16-9.8-16-21.5A9.5 9.5 0 0 1 32 22a9.5 9.5 0 0 1 16 6.5C48 40.2 32 50 32 50Z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030306;
+      color: #f6eef2;
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #scene-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 44%, #150712 0%, #07030a 48%, #020204 100%);
+      cursor: grab;
+    }
+    #scene-container:active { cursor: grabbing; }
+    #scene-container canvas { display: block; width: 100%; height: 100%; }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    .stat-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 238, 0.55);
+    }
+    .stat-value {
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 700;
+      line-height: 1.05;
+      color: #fff5f9;
+      text-shadow: 0 0 18px rgba(255, 110, 170, 0.45);
+    }
+    .stat-value .stat-total {
+      font-size: 0.52em;
+      font-weight: 400;
+      color: rgba(255, 224, 238, 0.45);
+      margin-left: 4px;
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(18, 10, 20, 0.65);
+      border: 1px solid rgba(255, 130, 184, 0.28);
+      color: #ffe8f2;
+      font-family: 'Outfit', system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hud-btn:hover {
+      background: rgba(255, 102, 168, 0.18);
+      border-color: rgba(255, 140, 192, 0.6);
+      box-shadow: 0 0 18px rgba(255, 95, 162, 0.28);
+      transform: translateY(-1px);
+    }
+    .hud-btn:active { transform: translateY(0); }
+    .hud-btn svg { width: 14px; height: 14px; flex: none; }
+
+    /* Center-bottom Quote */
+    .quote-overlay {
+      position: fixed;
+      left: 50%;
+      bottom: clamp(72px, 11vh, 116px);
+      transform: translateX(-50%) translateY(14px);
+      width: min(90vw, 560px);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+    .quote-overlay.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .quote-text {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(18px, 2.8vw, 26px);
+      line-height: 1.45;
+      color: #fff2f7;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.9), 0 0 26px rgba(255, 116, 176, 0.35);
+      letter-spacing: 0.01em;
+    }
+
+    /* Bottom Bar (Stages + Time + Live Language Ticker) */
+    .hud-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+      background: linear-gradient(to top, rgba(3, 3, 6, 0.85) 0%, rgba(3, 3, 6, 0) 100%);
+      pointer-events: none;
+    }
+
+    .stages {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+    }
+    .stage-pill {
+      background: none;
+      border: 0;
+      color: rgba(255, 224, 238, 0.42);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: color 0.25s ease;
+    }
+    .stage-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .stage-pill:hover { color: rgba(255, 224, 238, 0.85); }
+    .stage-pill.active {
+      color: #ff8ec0;
+      font-weight: 700;
+    }
+    .stage-pill.active::before {
+      transform: scale(1.3);
+      box-shadow: 0 0 10px #ff6fa8;
+    }
+    .stage-pill.done {
+      color: rgba(110, 231, 183, 0.78);
+    }
+
+    .hud-right-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      color: rgba(255, 224, 238, 0.58);
+    }
+    .lang-ticker {
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: rgba(255, 198, 224, 0.85);
+    }
+    .drag-hint {
+      position: fixed;
+      left: 50%;
+      top: max(22px, env(safe-area-inset-top));
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: rgba(255, 224, 238, 0.48);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      z-index: 9;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .drag-hint.show { opacity: 1; }
+
+    /* Loading overlay */
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: #030306;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 30;
+      transition: opacity 0.6s ease;
+    }
+    .loader.hidden { opacity: 0; pointer-events: none; }
+    .loader-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 118, 178, 0.2);
+      border-top-color: #ff6fa8;
+      animation: spin 0.9s linear infinite;
+    }
+    .loader-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: rgba(255, 224, 238, 0.7);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 640px) {
+      .hud-bottom { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .stages { gap: 10px; font-size: 11px; }
+      .drag-hint { display: none; }
+      .hud-btn span { font-size: 12px; }
+      .lang-ticker { max-width: 70vw; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader" id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-text">MENYUSUN 22.186 KATA CINTA...</div>
+  </div>
+
+  <div id="scene-container"></div>
+
+  <div class="drag-hint" id="dragHint">Seret untuk memutar · Gulir untuk zoom</div>
+
+  <header class="hud-top">
+    <div class="hud-stats">
+      <div class="stat-block">
+        <span class="stat-label">Sentences</span>
+        <div class="stat-value"><span id="sentenceCount">0</span><span class="stat-total">/ 22,186</span></div>
+      </div>
+      <div class="stat-block">
+        <span class="stat-label">Languages</span>
+        <div class="stat-value"><span id="langCount">0</span><span class="stat-total">/ 117</span></div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="hud-btn" id="replayBtn" type="button" title="Putar ulang animasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+        <span>Putar Ulang</span>
+      </button>
+      <a class="hud-btn" href="index.html" title="Kembali ke website XII TKJ 2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5m0 0l6 6m-6-6l6-6"/>
+        </svg>
+        <span>Kembali</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="quote-overlay" id="quoteOverlay">
+    <p class="quote-text">Love has no language,<br />yet every language knows how to express it.</p>
+  </div>
+
+  <footer class="hud-bottom">
+    <nav class="stages" aria-label="Tahap animasi">
+      <button class="stage-pill active" data-stage="bud" type="button">bud</button>
+      <button class="stage-pill" data-stage="stem" type="button">stem</button>
+      <button class="stage-pill" data-stage="bloom" type="button">bloom</button>
+      <button class="stage-pill" data-stage="quote" type="button">quote</button>
+    </nav>
+    <div class="hud-right-meta">
+      <span class="lang-ticker" id="langTicker">Indonesian · Aku cinta kamu</span>
+      <span id="timeDisplay">00:00</span>
+    </div>
+  </footer>
+
+  <script src="js/languages-love.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    const LANGUAGES = Array.isArray(window.LOVE_LANGUAGES) && window.LOVE_LANGUAGES.length
+      ? window.LOVE_LANGUAGES
+      : [{ lang: 'English', text: 'I Love You' }, { lang: 'Indonesian', text: 'Aku cinta kamu' }];
+
+    const TOTAL_SENTENCES = 22186;
+    const TOTAL_LANGS = LANGUAGES.length;
+
+    const container = document.getElementById('scene-container');
+    const loader = document.getElementById('loader');
+    const sentenceCountEl = document.getElementById('sentenceCount');
+    const langCountEl = document.getElementById('langCount');
+    const quoteOverlay = document.getElementById('quoteOverlay');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const langTicker = document.getElementById('langTicker');
+    const dragHint = document.getElementById('dragHint');
+    const replayBtn = document.getElementById('replayBtn');
+    const stagePills = Array.from(document.querySelectorAll('.stage-pill'));
+
+    /* ---------- HELPER MATH ---------- */
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeInOutCubic = (t) => {
+      t = clamp(t, 0, 1);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+
+    function seededRandom(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    /* ---------- BUILD HIGH-RES MULTILINGUAL TEXTURE ATLAS ---------- */
+    function createLanguageAtlas() {
+      const cols = 8;
+      const rows = 16; // 128 cells >= 117 languages
+      const cellW = 256;
+      const cellH = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = cols * cellW;   // 2048
+      canvas.height = rows * cellH;  // 2048
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < TOTAL_LANGS; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const cx = col * cellW + cellW * 0.5;
+        const cy = row * cellH + cellH * 0.5;
+        const phrase = LANGUAGES[i].text;
+
+        // Fit font size cleanly inside cell width
+        let fontSize = 44;
+        const fontFamily = "'Playfair Display', 'Outfit', 'Noto Sans', system-ui, sans-serif";
+        ctx.font = `600 ${fontSize}px ${fontFamily}`;
+        let metrics = ctx.measureText(phrase);
+        while (metrics.width > cellW - 20 && fontSize > 18) {
+          fontSize -= 2;
+          ctx.font = `600 ${fontSize}px ${fontFamily}`;
+          metrics = ctx.measureText(phrase);
+        }
+
+        // Soft outer glow + crisp bright core
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.65)';
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(phrase, cx, cy);
+        ctx.shadowBlur = 0;
+        ctx.fillText(phrase, cx, cy);
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.generateMipmaps = true;
+      texture.needsUpdate = true;
+      return { texture, cols, rows };
+    }
+
+    /* ---------- GENERATE 22,186 3D ROSE COORDINATES (BUD + BLOOM) ---------- */
+    function generateRoseData(cols, rows) {
+      const rand = seededRandom(20261224);
+
+      const startPos = new Float32Array(TOTAL_SENTENCES * 3);
+      const budPos = new Float32Array(TOTAL_SENTENCES * 3);
+      const bloomPos = new Float32Array(TOTAL_SENTENCES * 3);
+      const uvOffset = new Float32Array(TOTAL_SENTENCES * 2);
+      const colors = new Float32Array(TOTAL_SENTENCES * 3);
+      const meta = new Float32Array(TOTAL_SENTENCES * 4); // [delay, scale, rotZ, partType]
+
+      let idx = 0;
+
+      function pushWord(bx, by, bz, lx, ly, lz, r, g, b, delay, scale, partType) {
+        if (idx >= TOTAL_SENTENCES) return;
+        const i3 = idx * 3;
+        const i2 = idx * 2;
+        const i4 = idx * 4;
+
+        // Scatter starting position around a swirling galactic cloud
+        const ang = rand() * Math.PI * 2;
+        const dist = 5.5 + rand() * 11.5;
+        const sy = (rand() - 0.45) * 11.0;
+        startPos[i3]     = Math.cos(ang) * dist;
+        startPos[i3 + 1] = sy;
+        startPos[i3 + 2] = Math.sin(ang) * dist;
+
+        budPos[i3]     = bx;
+        budPos[i3 + 1] = by;
+        budPos[i3 + 2] = bz;
+
+        bloomPos[i3]     = lx;
+        bloomPos[i3 + 1] = ly;
+        bloomPos[i3 + 2] = lz;
+
+        const langIdx = idx % TOTAL_LANGS;
+        const col = langIdx % cols;
+        const row = Math.floor(langIdx / cols);
+        uvOffset[i2]     = col / cols;
+        // WebGL V=0 is bottom, canvas row=0 is top
+        uvOffset[i2 + 1] = 1 - (row + 1) / rows;
+
+        colors[i3]     = r;
+        colors[i3 + 1] = g;
+        colors[i3 + 2] = b;
+
+        meta[i4]     = delay;
+        meta[i4 + 1] = scale;
+        meta[i4 + 2] = (rand() - 0.5) * 0.42; // slight organic tilt
+        meta[i4 + 3] = partType; // 0 = petal, 1 = stem/leaf/center
+
+        idx++;
+      }
+
+      /* 1. ROSE PETALS (18,800 words across 38 sculpted petals in Fibonacci spiral) */
+      const petalWordsTotal = 18800;
+      const numPetals = 38;
+      const goldenAngle = 2.399963229728653;
+
+      for (let p = 0; p < numPetals; p++) {
+        const layer = p / (numPetals - 1); // 0 inner -> 1 outer
+        const wordsInPetal = p === numPetals - 1
+          ? petalWordsTotal - idx
+          : Math.round((petalWordsTotal / numPetals) * (0.62 + 0.76 * layer));
+
+        const azimuth = p * goldenAngle;
+        const cosA = Math.cos(azimuth);
+        const sinA = Math.sin(azimuth);
+
+        // Petal size increases smoothly from inner core to outer ring
+        const petalLen = 0.72 + 2.35 * Math.pow(layer, 0.72);
+        const petalMaxW = 0.36 + 1.38 * Math.pow(layer, 0.68);
+        const baseRadiusBud = 0.05 + 0.36 * Math.pow(layer, 1.15);
+        const baseRadiusBloom = 0.06 + 0.42 * Math.pow(layer, 1.05);
+
+        // Tilt angle from vertical Y axis
+        const tiltBud = 0.06 + 0.29 * Math.pow(layer, 1.2);
+        const tiltBloom = 0.22 + 1.26 * Math.pow(layer, 0.78);
+
+        for (let w = 0; w < wordsInPetal && idx < petalWordsTotal; w++) {
+          // Sample (u, v) on petal surface with slight rim density bias
+          const v = Math.pow(rand(), 0.72); // 0 = base, 1 = rim
+          const u = (rand() * 2 - 1);      // -1..1 across width
+
+          // Botanical petal silhouette width
+          const widthEnv = Math.sin(Math.pow(v, 0.78) * Math.PI * 0.92);
+          const localX = u * petalMaxW * widthEnv;
+          const localY = v * petalLen;
+
+          // Cupping curvature across petal width (curved inward around center)
+          const cupBud = -0.32 * (1 - u * u) * widthEnv - 0.16 * v * v;
+          // In bloom, outer petals curl gracefully back at the upper tip
+          const tipCurl = Math.pow(Math.max(0, v - 0.42) / 0.58, 2.1) * (0.25 + 0.78 * layer);
+          const cupBloom = -0.26 * (1 - u * u) * widthEnv + tipCurl;
+          const rimWave = Math.sin(u * Math.PI * 1.5 + p) * 0.055 * v * layer;
+
+          // --- BUD coordinates ---
+          const sinTB = Math.sin(tiltBud);
+          const cosTB = Math.cos(tiltBud);
+          const rBud = baseRadiusBud + localY * sinTB + cupBud * cosTB;
+          const yBud = -0.15 + localY * cosTB - cupBud * sinTB + layer * 0.05;
+          // Wrap localX tangentially around the bud cylinder
+          const bx = rBud * cosA - localX * sinA * 0.85;
+          const bz = rBud * sinA + localX * cosA * 0.85;
+          const by = yBud;
+
+          // --- BLOOM coordinates ---
+          const sinTL = Math.sin(tiltBloom);
+          const cosTL = Math.cos(tiltBloom);
+          const rBloom = baseRadiusBloom + localY * sinTL + cupBloom * cosTL;
+          const yBloom = -0.12 + localY * cosTL - cupBloom * sinTL + rimWave;
+          const lx = rBloom * cosA - localX * sinA;
+          const lz = rBloom * sinA + localX * cosA;
+          const ly = yBloom;
+
+          // Rich rose-pink palette: deep magenta-rose at base/core -> glowing blush-pink at tips
+          const tipGlow = Math.pow(v, 1.3);
+          const rimHighlight = Math.abs(u) > 0.72 ? 0.08 : 0.0;
+          const colR = clamp(0.76 + 0.24 * tipGlow + 0.08 * layer + rimHighlight, 0, 1);
+          const colG = clamp(0.18 + 0.34 * tipGlow + 0.12 * (1 - layer) + rimHighlight, 0, 1);
+          const colB = clamp(0.42 + 0.30 * tipGlow + 0.10 * layer + rimHighlight, 0, 1);
+
+          // Arrival delay: inner bud forms first, outer petals follow
+          const delay = clamp(layer * 0.78 + rand() * 0.22, 0, 0.99);
+          const scale = (0.145 + rand() * 0.105) * (0.85 + 0.3 * layer);
+
+          pushWord(bx, by, bz, lx, ly, lz, colR, colG, colB, delay, scale, 0.0);
+        }
+      }
+
+      /* 2. EMERALD HEART / CENTER BUD (450 words) */
+      for (let i = 0; i < 450; i++) {
+        const phi = Math.acos(1 - 2 * rand());
+        const theta = rand() * Math.PI * 2;
+        const rad = 0.06 + rand() * 0.18;
+        const x = rad * Math.sin(phi) * Math.cos(theta);
+        const y = 0.22 + rad * Math.cos(phi) * 0.85;
+        const z = rad * Math.sin(phi) * Math.sin(theta);
+
+        pushWord(
+          x, y + 0.1, z,
+          x * 1.15, y + 0.08, z * 1.15,
+          0.26 + rand() * 0.2, 0.88 + rand() * 0.12, 0.56 + rand() * 0.2,
+          0.25 + rand() * 0.35, 0.11 + rand() * 0.06, 1.0
+        );
+      }
+
+      /* 3. CALYX / SEPALS UNDER THE ROSE (600 words across 5 sepals) */
+      for (let s = 0; s < 5; s++) {
+        const sAng = (s / 5) * Math.PI * 2 + 0.3;
+        const cosS = Math.cos(sAng);
+        const sinS = Math.sin(sAng);
+        for (let i = 0; i < 120; i++) {
+          const v = rand();
+          const u = (rand() * 2 - 1) * (1 - v) * 0.28;
+          const r = 0.12 + v * 0.78;
+          const yBud = -0.22 + v * 0.45 - v * v * 0.22;
+          const yBloom = -0.22 - v * 0.28 - v * v * 0.26;
+          const bx = r * 0.68 * cosS - u * sinS;
+          const bz = r * 0.68 * sinS + u * cosS;
+          const lx = r * 1.05 * cosS - u * sinS;
+          const lz = r * 1.05 * sinS + u * cosS;
+
+          pushWord(
+            bx, yBud, bz,
+            lx, yBloom, lz,
+            0.16 + 0.14 * v, 0.76 + 0.18 * v, 0.44 + 0.15 * v,
+            0.45 + rand() * 0.35, 0.13 + rand() * 0.07, 1.0
+          );
+        }
+      }
+
+      /* 4. CURVED STEM (1,100 words) */
+      for (let i = 0; i < 1100; i++) {
+        const t = rand(); // 0 top -> 1 bottom
+        const y = -0.18 - t * 3.85;
+        const curveX = Math.sin(t * 2.4) * 0.22 - t * 0.14;
+        const curveZ = Math.cos(t * 1.9) * 0.12 - 0.12;
+        const ang = rand() * Math.PI * 2;
+        const r = (0.065 + (1 - t) * 0.04) * (0.7 + rand() * 0.45);
+        const x = curveX + Math.cos(ang) * r;
+        const z = curveZ + Math.sin(ang) * r;
+
+        pushWord(
+          x, y, z,
+          x, y, z,
+          0.14 + rand() * 0.14, 0.74 + rand() * 0.22, 0.42 + rand() * 0.18,
+          0.35 + t * 0.55, 0.13 + rand() * 0.07, 1.0
+        );
+      }
+
+      /* 5. THREE BOTANICAL LEAVES ON STEM (remaining words up to 22,186) */
+      const leaves = [
+        { yBase: -1.15, angle: 2.65, len: 1.48, maxW: 0.48, droop: 0.42 },
+        { yBase: -1.85, angle: -0.52, len: 1.62, maxW: 0.54, droop: 0.48 },
+        { yBase: -2.55, angle: 2.15, len: 1.28, maxW: 0.42, droop: 0.36 }
+      ];
+      const remaining = TOTAL_SENTENCES - idx;
+      const perLeaf = Math.floor(remaining / leaves.length);
+
+      leaves.forEach((lf, li) => {
+        const count = li === leaves.length - 1 ? TOTAL_SENTENCES - idx : perLeaf;
+        const tStem = (-0.18 - lf.yBase) / 3.85;
+        const stemX = Math.sin(tStem * 2.4) * 0.22 - tStem * 0.14;
+        const stemZ = Math.cos(tStem * 1.9) * 0.12 - 0.12;
+        const cosL = Math.cos(lf.angle);
+        const sinL = Math.sin(lf.angle);
+
+        for (let i = 0; i < count; i++) {
+          const v = Math.pow(rand(), 0.78); // 0 stem -> 1 leaf tip
+          const widthEnv = Math.sin(v * Math.PI) * Math.pow(1 - v * 0.35, 0.5);
+          const u = (rand() * 2 - 1) * lf.maxW * widthEnv;
+          const dist = 0.08 + v * lf.len;
+          const archY = Math.sin(v * Math.PI * 0.72) * 0.26 - v * v * lf.droop - Math.abs(u) * 0.12;
+
+          const x = stemX + dist * cosL - u * sinL;
+          const z = stemZ + dist * sinL + u * cosL;
+          const y = lf.yBase + archY;
+
+          pushWord(
+            x, y, z,
+            x, y, z,
+            0.16 + 0.18 * v, 0.72 + 0.24 * v, 0.42 + 0.22 * v,
+            0.55 + v * 0.42, 0.14 + rand() * 0.075, 1.0
+          );
+        }
+      });
+
+      return { startPos, budPos, bloomPos, uvOffset, colors, meta };
+    }
+
+    /* ---------- INIT THREE.JS SCENE ---------- */
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.05, 100);
+    camera.position.set(0, 0.6, 8.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    container.appendChild(renderer.domElement);
+
+    const { texture: atlasTex, cols: atlasCols, rows: atlasRows } = createLanguageAtlas();
+    const data = generateRoseData(atlasCols, atlasRows);
+
+    /* ---------- INSTANCED MULTILINGUAL TEXT GEOMETRY ---------- */
+    const basePlane = new THREE.PlaneGeometry(2.0, 1.0);
+    const instGeo = new THREE.InstancedBufferGeometry();
+    instGeo.index = basePlane.index;
+    instGeo.attributes.position = basePlane.attributes.position;
+    instGeo.attributes.uv = basePlane.attributes.uv;
+    instGeo.instanceCount = TOTAL_SENTENCES;
+
+    instGeo.setAttribute('aStartPos', new THREE.InstancedBufferAttribute(data.startPos, 3));
+    instGeo.setAttribute('aBudPos', new THREE.InstancedBufferAttribute(data.budPos, 3));
+    instGeo.setAttribute('aBloomPos', new THREE.InstancedBufferAttribute(data.bloomPos, 3));
+    instGeo.setAttribute('aUvOffset', new THREE.InstancedBufferAttribute(data.uvOffset, 2));
+    instGeo.setAttribute('aColor', new THREE.InstancedBufferAttribute(data.colors, 3));
+    instGeo.setAttribute('aMeta', new THREE.InstancedBufferAttribute(data.meta, 4));
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uAssemble: { value: 0 },   // 0..1 words flying into bud/stem
+      uBloom: { value: 0 },      // 0..1 bud -> bloom
+      uAtlas: { value: atlasTex },
+      uCellSize: { value: new THREE.Vector2(1 / atlasCols, 1 / atlasRows) }
+    };
+
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      blending: THREE.NormalBlending,
+      vertexShader: `
+        attribute vec3 aStartPos;
+        attribute vec3 aBudPos;
+        attribute vec3 aBloomPos;
+        attribute vec2 aUvOffset;
+        attribute vec3 aColor;
+        attribute vec4 aMeta; // x=delay, y=scale, z=rotZ, w=partType
+
+        uniform float uTime;
+        uniform float uAssemble;
+        uniform float uBloom;
+        uniform vec2 uCellSize;
+
+        varying vec2 vUv;
+        varying vec3 vColor;
+        varying float vAlpha;
+
+        void main() {
+          float delay = aMeta.x;
+          float baseScale = aMeta.y;
+          float rotZ = aMeta.z;
+          float partType = aMeta.w;
+
+          // Individual arrival progress
+          float p = clamp((uAssemble * 1.48 - delay * 0.62) / 0.56, 0.0, 1.0);
+          float easeP = 1.0 - pow(1.0 - p, 3.0);
+
+          // Target position smoothly morphs from Bud -> Bloom
+          vec3 targetPos = mix(aBudPos, aBloomPos, uBloom);
+
+          // Swirling vortex motion while flying in
+          float swirlAng = (1.0 - easeP) * 3.4 * (0.5 + delay);
+          float cs = cos(swirlAng);
+          float sn = sin(swirlAng);
+          vec3 startSwirl = vec3(
+            aStartPos.x * cs - aStartPos.z * sn,
+            aStartPos.y,
+            aStartPos.x * sn + aStartPos.z * cs
+          );
+
+          vec3 worldCenter = mix(startSwirl, targetPos, easeP);
+
+          // Subtle breathing breeze when assembled
+          float breeze = sin(uTime * 1.15 + targetPos.x * 1.8 + targetPos.y * 1.4) * 0.022 * easeP;
+          worldCenter.x += breeze;
+          worldCenter.z += cos(uTime * 0.95 + targetPos.z * 1.7) * 0.018 * easeP;
+
+          // Billboard quad facing camera with organic tilt
+          vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+          vec3 camUp    = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+
+          float cr = cos(rotZ);
+          float sr = sin(rotZ);
+          vec2 rotated = vec2(
+            position.x * cr - position.y * sr,
+            position.x * sr + position.y * cr
+          );
+
+          // Slightly larger when flying in for dramatic depth
+          float scale = baseScale * mix(1.45, 1.0, easeP);
+          vec3 worldPos = worldCenter + (camRight * rotated.x + camUp * rotated.y) * scale;
+
+          vec4 mvPosition = viewMatrix * modelMatrix * vec4(worldPos, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+
+          vUv = aUvOffset + uv * uCellSize;
+
+          // Subtle depth luminance so closer petals pop clearly
+          float depthFade = clamp(1.18 - (-mvPosition.z) * 0.042, 0.58, 1.25);
+          vColor = aColor * depthFade;
+
+          // Fade in smoothly as words appear
+          float appear = smoothstep(0.0, 0.18, p);
+          float settledAlpha = partType > 0.5 ? 0.92 : 0.88;
+          vAlpha = appear * mix(0.45, settledAlpha, easeP);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uAtlas;
+        varying vec2 vUv;
+        varying vec3 vColor;
+        varying float vAlpha;
+
+        void main() {
+          vec4 tex = texture2D(uAtlas, vUv);
+          float alpha = tex.a * vAlpha;
+          if (alpha < 0.04) discard;
+          // Boost bright text core
+          vec3 col = vColor * (0.95 + 0.35 * tex.r);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+
+    const roseGroup = new THREE.Group();
+    const roseMesh = new THREE.Mesh(instGeo, material);
+    roseMesh.frustumCulled = false;
+    roseGroup.add(roseMesh);
+    roseGroup.position.y = 0.65;
+    scene.add(roseGroup);
+
+    /* ---------- AMBIENT STARDUST PARTICLES ---------- */
+    const starCount = 420;
+    const starPos = new Float32Array(starCount * 3);
+    const starCol = new Float32Array(starCount * 3);
+    const starRand = seededRandom(777);
+    for (let i = 0; i < starCount; i++) {
+      const r = 4.5 + starRand() * 14.0;
+      const th = starRand() * Math.PI * 2;
+      const ph = Math.acos(2 * starRand() - 1);
+      starPos[i * 3]     = r * Math.sin(ph) * Math.cos(th);
+      starPos[i * 3 + 1] = r * Math.cos(ph);
+      starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+      const pink = starRand() > 0.35;
+      starCol[i * 3]     = pink ? 1.0 : 0.45;
+      starCol[i * 3 + 1] = pink ? 0.62 : 0.95;
+      starCol[i * 3 + 2] = pink ? 0.82 : 0.72;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+    const starMat = new THREE.PointsMaterial({
+      size: 0.045,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    /* ---------- INTERACTIVE ORBIT / ZOOM + CHOREOGRAPHED CAMERA ---------- */
+    let elapsed = 0;
+    let lastTime = performance.now();
+    let userInteracting = false;
+    let userOverride = false;
+    let dragStartX = 0, dragStartY = 0;
+
+    // Spherical camera state for manual orbit
+    const orbit = {
+      theta: 0,
+      phi: 1.25,
+      radius: 8.6,
+      targetY: 0.3,
+      targetTheta: 0,
+      targetPhi: 1.25,
+      targetRadius: 8.6
+    };
+
+    const STAGE_TIMES = { bud: 0, stem: 5.0, bloom: 7.2, quote: 20.8 };
+
+    function setStage(name) {
+      elapsed = STAGE_TIMES[name] ?? 0;
+      userOverride = false;
+    }
+
+    stagePills.forEach((btn) => {
+      btn.addEventListener('click', () => setStage(btn.dataset.stage));
+    });
+
+    replayBtn.addEventListener('click', () => {
+      elapsed = 0;
+      userOverride = false;
+      quoteOverlay.classList.remove('visible');
+    });
+
+    // Pointer drag to orbit
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      userInteracting = true;
+      userOverride = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      renderer.domElement.setPointerCapture(e.pointerId);
+    });
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (!userInteracting) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      orbit.targetTheta -= dx * 0.007;
+      orbit.targetPhi = clamp(orbit.targetPhi - dy * 0.006, 0.25, 2.45);
+    });
+    renderer.domElement.addEventListener('pointerup', () => { userInteracting = false; });
+    renderer.domElement.addEventListener('pointercancel', () => { userInteracting = false; });
+
+    // Scroll to zoom
+    renderer.domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      userOverride = true;
+      orbit.targetRadius = clamp(orbit.targetRadius + e.deltaY * 0.0045, 1.4, 13.5);
+    }, { passive: false });
+
+    // Pinch to zoom on touch devices
+    let pinchDist = 0;
+    renderer.domElement.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchDist = Math.hypot(dx, dy);
+      }
+    }, { passive: true });
+    renderer.domElement.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2) {
+        userOverride = true;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const nd = Math.hypot(dx, dy);
+        orbit.targetRadius = clamp(orbit.targetRadius - (nd - pinchDist) * 0.025, 1.4, 13.5);
+        pinchDist = nd;
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    /* ---------- HUD & TIMELINE UPDATE ---------- */
+    let lastTickerSec = -1;
+    function updateHUD(t) {
+      // Sentences counter: climbs smoothly from 0 to 22,186 during 0s..6.8s
+      const countFrac = easeOutCubic(t / 6.8);
+      const shownCount = Math.round(countFrac * TOTAL_SENTENCES);
+      sentenceCountEl.textContent = shownCount.toLocaleString('en-US');
+
+      const shownLangs = Math.min(TOTAL_LANGS, Math.max(1, Math.round(easeOutCubic(t / 2.6) * TOTAL_LANGS)));
+      langCountEl.textContent = String(shownLangs);
+
+      // Active stage indicator
+      let activeStage = 'bud';
+      if (t >= 20.5) activeStage = 'quote';
+      else if (t >= 7.0) activeStage = 'bloom';
+      else if (t >= 4.8) activeStage = 'stem';
+
+      const order = ['bud', 'stem', 'bloom', 'quote'];
+      const activeIdx = order.indexOf(activeStage);
+      stagePills.forEach((pill, i) => {
+        pill.classList.toggle('active', i === activeIdx);
+        pill.classList.toggle('done', i < activeIdx);
+      });
+
+      // Quote fade-in
+      quoteOverlay.classList.toggle('visible', t >= 20.5);
+
+      // Drag hint appears once bloom opens
+      dragHint.classList.toggle('show', t >= 17.0 && !userOverride);
+
+      // Clock display
+      const totalSec = Math.floor(t);
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const ss = String(totalSec % 60).padStart(2, '0');
+      timeDisplay.textContent = `${mm}:${ss}`;
+
+      // Language ticker cycles every ~1.2s
+      const tickSlot = Math.floor(t / 1.25);
+      if (tickSlot !== lastTickerSec) {
+        lastTickerSec = tickSlot;
+        const item = LANGUAGES[tickSlot % TOTAL_LANGS];
+        langTicker.textContent = `${item.lang} · ${item.text}`;
+      }
+    }
+
+    /* ---------- MAIN ANIMATION LOOP ---------- */
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) * 0.001, 0.05);
+      lastTime = now;
+      elapsed += dt;
+
+      uniforms.uTime.value = elapsed;
+
+      // 1. Assemble progress (0 -> 1 over 0s..6.4s)
+      uniforms.uAssemble.value = clamp(elapsed / 6.4, 0, 1);
+
+      // 2. Bloom progress (0 -> 1 over 6.6s..11.2s)
+      const bloomT = smoothstep(6.6, 11.2, elapsed);
+      uniforms.uBloom.value = easeInOutCubic(bloomT);
+
+      // 3. Choreographed camera (unless user manually drags/zooms)
+      if (!userOverride) {
+        let tgtRadius = 8.4;
+        let tgtPhi = 1.32;
+        let tgtTheta = elapsed * 0.24;
+        let tgtY = 0.2;
+
+        if (elapsed < 6.6) {
+          // Forming bud & stem
+          const k = easeInOutCubic(elapsed / 6.6);
+          tgtRadius = lerp(9.2, 7.6, k);
+          tgtPhi = lerp(1.38, 1.24, k);
+          tgtY = lerp(0.45, 0.15, k);
+        } else if (elapsed < 11.5) {
+          // Blooming open: camera rises to admire the opening petals
+          const k = easeInOutCubic((elapsed - 6.6) / 4.9);
+          tgtRadius = lerp(7.6, 5.4, k);
+          tgtPhi = lerp(1.24, 0.72, k);
+          tgtY = lerp(0.15, 0.72, k);
+        } else if (elapsed < 16.5) {
+          // Macro close-up sweeping across the multilingual petals (like 00:10-00:14 in video!)
+          const k = easeInOutCubic((elapsed - 11.5) / 5.0);
+          const dip = Math.sin(k * Math.PI);
+          tgtRadius = lerp(5.4, 2.05, dip);
+          tgtPhi = lerp(0.72, 1.02, k);
+          tgtY = lerp(0.72, 0.95, dip);
+        } else if (elapsed < 21.0) {
+          // Pull back to full rose + stem beauty shot
+          const k = easeInOutCubic((elapsed - 16.5) / 4.5);
+          tgtRadius = lerp(5.4, 8.2, k);
+          tgtPhi = lerp(1.02, 1.18, k);
+          tgtY = lerp(0.72, -0.05, k);
+        } else {
+          // Continuous majestic orbit with quote visible
+          tgtRadius = 8.2;
+          tgtPhi = 1.16 + Math.sin((elapsed - 21.0) * 0.28) * 0.12;
+          tgtY = -0.05;
+        }
+
+        orbit.targetRadius = tgtRadius;
+        orbit.targetPhi = tgtPhi;
+        orbit.targetTheta = tgtTheta;
+        orbit.targetY = lerp(orbit.targetY, tgtY, 0.05);
+      } else {
+        // Gentle auto-spin even after user interaction when not actively dragging
+        if (!userInteracting) orbit.targetTheta += dt * 0.08;
+      }
+
+      // Smooth damping
+      orbit.theta = lerp(orbit.theta, orbit.targetTheta, 0.07);
+      orbit.phi = lerp(orbit.phi, orbit.targetPhi, 0.07);
+      orbit.radius = lerp(orbit.radius, orbit.targetRadius, 0.07);
+
+      const sinPhi = Math.sin(orbit.phi);
+      camera.position.set(
+        orbit.radius * sinPhi * Math.sin(orbit.theta),
+        orbit.targetY + orbit.radius * Math.cos(orbit.phi),
+        orbit.radius * sinPhi * Math.cos(orbit.theta)
+      );
+      camera.lookAt(0, orbit.targetY, 0);
+
+      stars.rotation.y = elapsed * 0.025;
+      updateHUD(elapsed);
+      renderer.render(scene, camera);
+    }
+
+    // Hide loader smoothly & launch
+    requestAnimationFrame(() => {
+      loader.classList.add('hidden');
+      setTimeout(() => loader.remove(), 650);
+      lastTime = performance.now();
+      requestAnimationFrame(animate);
+    });
+  })();
+  </script>
+</body>
+</html>
